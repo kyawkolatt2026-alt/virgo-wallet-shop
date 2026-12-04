@@ -50,7 +50,6 @@ small,.mut{color:var(--mut)}
 .notice{background:var(--soft);padding:12px;border-radius:10px;color:var(--mut);margin-top:12px;font-size:12px}
 .mobile{display:none}
 
-/* Authentication */
 .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth-card{width:100%;max-width:420px;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:25px;box-shadow:0 12px 35px #18203312}
 .auth-brand{text-align:center;font-size:22px;font-weight:700;margin-bottom:8px}
@@ -67,8 +66,7 @@ small,.mut{color:var(--mut)}
 .message{display:none;padding:11px;border-radius:9px;margin:12px 0;font-size:13px;overflow-wrap:anywhere}
 .message.error{display:block;background:#feecec;color:#b42318}
 .message.success{display:block;background:#e8f8ee;color:#18763b}
-#app{display:none}
-#authScreen{display:none}
+#app,#authScreen{display:none}
 .user-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:12px}
 
 @media(max-width:800px){
@@ -90,7 +88,6 @@ small,.mut{color:var(--mut)}
   <div class="auth-card">
     <div class="auth-brand"><span>✦</span> VIRGO VPN</div>
     <div class="auth-sub" id="authSubtitle">Wallet Shop မှ ကြိုဆိုပါတယ်</div>
-
     <div id="authMessage" class="message"></div>
 
     <form id="authForm">
@@ -140,6 +137,7 @@ small,.mut{color:var(--mut)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
 import {
   getAuth,
   createUserWithEmailAndPassword,
@@ -148,7 +146,7 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-/* Firebase Configuration */
+/* FIREBASE CONFIG */
 const firebaseConfig = {
   apiKey: "AIzaSyCFYW9uE4vn_0KqhoDC1hKaM0_uFx8w9rg",
   authDomain: "virgo-vpn-panel-624bb.firebaseapp.com",
@@ -160,8 +158,8 @@ const firebaseConfig = {
 
 const API_URL = "https://virgo-wallet-api.kyawkolatt2026.workers.dev";
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
 
 const authScreen = document.getElementById("authScreen");
 const dashboard = document.getElementById("app");
@@ -173,6 +171,7 @@ let authMode = "login";
 let page = "home";
 let currentUser = null;
 let verifiedUser = null;
+let checkingAuth = false;
 
 function showMessage(message,type="error"){
   authMessage.textContent = message;
@@ -189,7 +188,9 @@ function setAuthMode(mode){
   clearMessage();
 
   document.getElementById("authSubtitle").textContent =
-    mode === "login" ? "သင့်အကောင့်သို့ Login ဝင်ပါ" : "VIRGO VPN အကောင့်အသစ်ဖွင့်ပါ";
+    mode === "login"
+      ? "သင့်အကောင့်သို့ Login ဝင်ပါ"
+      : "VIRGO VPN အကောင့်အသစ်ဖွင့်ပါ";
 
   submitAuth.textContent =
     mode === "login" ? "Login ဝင်ရန်" : "Register လုပ်ရန်";
@@ -208,6 +209,7 @@ document.getElementById("switchMode").addEventListener("click",()=>{
   setAuthMode(authMode === "login" ? "register" : "login");
 });
 
+/* FIREBASE LOGIN / REGISTER */
 authForm.addEventListener("submit",async(event)=>{
   event.preventDefault();
   clearMessage();
@@ -221,7 +223,6 @@ authForm.addEventListener("submit",async(event)=>{
   try{
     if(authMode === "register"){
       await createUserWithEmailAndPassword(auth,email,password);
-      showMessage("အကောင့်ဖွင့်ပြီးပါပြီ။ Login စစ်ဆေးနေပါတယ်...","success");
     }else{
       await signInWithEmailAndPassword(auth,email,password);
     }
@@ -235,7 +236,11 @@ authForm.addEventListener("submit",async(event)=>{
       "auth/too-many-requests":"ကြိုးစားမှုများနေပါတယ်။ ခဏစောင့်ပြီး ပြန်လုပ်ပါ။",
       "auth/network-request-failed":"Internet ချိတ်ဆက်မှုကို စစ်ဆေးပါ။"
     };
-    showMessage(messages[error.code] || "အကောင့်ဝင်ရာတွင် အမှားဖြစ်နေပါတယ်။ " + error.message);
+
+    showMessage(
+      messages[error.code] ||
+      "Firebase Error: " + (error.message || error.code)
+    );
   }finally{
     submitAuth.disabled = false;
     submitAuth.textContent =
@@ -243,64 +248,133 @@ authForm.addEventListener("submit",async(event)=>{
   }
 });
 
-/* Firebase ID Token ကို Cloudflare Worker ဖြင့် စစ်ဆေးခြင်း */
+/* CLOUDFLARE AUTHENTICATION */
 async function verifyWithAPI(user){
-  const token = await user.getIdToken();
+  const token = await user.getIdToken(true);
 
-  const response = await fetch(API_URL + "/api/auth/check",{
-    method:"GET",
-    headers:{
-      "Authorization":"Bearer " + token
-    }
-  });
+  let response;
 
-  const result = await response.json();
+  try{
+    response = await fetch(API_URL + "/api/auth/check",{
+      method:"GET",
+      headers:{
+        "Authorization":"Bearer " + token
+      },
+      cache:"no-store"
+    });
+  }catch(error){
+    throw new Error(
+      "Cloudflare API ချိတ်ဆက်မရပါ: " +
+      (error.message || error)
+    );
+  }
 
-  if(!response.ok || !result.success || !result.authenticated){
-    throw new Error(result.message || "API authentication failed");
+  const responseText = await response.text();
+
+  let result;
+
+  try{
+    result = JSON.parse(responseText);
+  }catch{
+    throw new Error(
+      "API မှ JSON မဟုတ်သော Response ပြန်လာသည်။ HTTP " +
+      response.status
+    );
+  }
+
+  if(!response.ok){
+    throw new Error(
+      "HTTP " + response.status + ": " +
+      (result.debug || result.message || "API authentication failed")
+    );
+  }
+
+  if(!result.success || !result.authenticated){
+    throw new Error(
+      result.debug || result.message || "Authentication failed"
+    );
   }
 
   if(result.uid !== user.uid){
-    throw new Error("User verification mismatch");
+    throw new Error("Firebase UID မကိုက်ညီပါ။");
   }
 
   return result;
 }
 
+/* AUTH STATE */
 onAuthStateChanged(auth,async(user)=>{
+  if(checkingAuth) return;
+
   currentUser = user;
   verifiedUser = null;
 
   if(!user){
     dashboard.style.display = "none";
     authScreen.style.display = "grid";
+    submitAuth.disabled = false;
     return;
   }
 
-  authScreen.style.display = "grid";
+  checkingAuth = true;
   dashboard.style.display = "none";
-  showMessage("အကောင့်စစ်ဆေးနေပါတယ်...","success");
+  authScreen.style.display = "grid";
   submitAuth.disabled = true;
+  showMessage("Firebase နှင့် Cloudflare API ကို စစ်ဆေးနေပါတယ်...","success");
 
   try{
     verifiedUser = await verifyWithAPI(user);
-    document.getElementById("headerEmail").textContent = user.email || "";
+
+    document.getElementById("headerEmail").textContent =
+      user.email || "";
+
     authScreen.style.display = "none";
     dashboard.style.display = "block";
+
     render();
+
   }catch(error){
-    await signOut(auth);
-    showMessage("Login အတည်ပြုမရပါ။ Internet နဲ့ Cloudflare API ကို စစ်ဆေးပါ။");
+    console.error("VIRGO AUTH ERROR:",error);
+
+    verifiedUser = null;
+
+    showMessage(
+      "Login အတည်ပြုမရပါ။ အကြောင်းရင်း: " +
+      String(error.message || error)
+    );
+
+    // Error ဖြစ်ရုံနဲ့ အလိုအလျောက် signOut မလုပ်ပါ။
+    // User ကို Error ကိုမြင်ပြီး ပြန်စမ်းနိုင်စေပါတယ်။
   }finally{
+    checkingAuth = false;
     submitAuth.disabled = false;
+    submitAuth.textContent =
+      authMode === "login" ? "Login ဝင်ရန်" : "Register လုပ်ရန်";
   }
 });
 
+/* LOGOUT */
 window.logout = async function(){
+  verifiedUser = null;
   await signOut(auth);
 };
 
-const menu=[
+/* THEME */
+window.theme = function(){
+  const d = document.documentElement;
+  d.dataset.theme =
+    d.dataset.theme === "dark" ? "light" : "dark";
+
+  localStorage.setItem("virgo-theme",d.dataset.theme);
+};
+
+if(localStorage.getItem("virgo-theme")){
+  document.documentElement.dataset.theme =
+    localStorage.getItem("virgo-theme");
+}
+
+/* NAVIGATION */
+const menu = [
   ["home","⌂","Dashboard"],
   ["packages","▦","Packages"],
   ["wallet","◈","Wallet"],
@@ -315,37 +389,40 @@ window.go = function(p){
   window.scrollTo(0,0);
 };
 
-window.theme = function(){
-  const d=document.documentElement;
-  d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem("virgo-theme",d.dataset.theme);
-};
-
-if(localStorage.getItem("virgo-theme")){
-  document.documentElement.dataset.theme=localStorage.getItem("virgo-theme");
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
 }
 
+/* PAGE RENDER */
 function render(){
   if(!verifiedUser) return;
 
-  document.getElementById("nav").innerHTML=menu.map(x=>`
-    <button class="${page===x[0]?'on':''}" onclick="go('${x[0]}')">
-      ${x[1]}　${x[2]}
-    </button>
-  `).join("");
+  document.getElementById("nav").innerHTML =
+    menu.map(x=>`
+      <button class="${page===x[0]?'on':''}" onclick="go('${x[0]}')">
+        ${x[1]}　${x[2]}
+      </button>
+    `).join("");
 
-  document.getElementById("mobile").innerHTML=menu.map(x=>`
-    <button class="${page===x[0]?'on':''}" onclick="go('${x[0]}')">
-      <span>${x[1]}</span>${x[2]}
-    </button>
-  `).join("");
+  document.getElementById("mobile").innerHTML =
+    menu.map(x=>`
+      <button class="${page===x[0]?'on':''}" onclick="go('${x[0]}')">
+        <span>${x[1]}</span>${x[2]}
+      </button>
+    `).join("");
 
   document.getElementById("title").textContent =
-    menu.find(x=>x[0]===page)[2];
+    menu.find(x=>x[0]===page)?.[2] || "Dashboard";
 
-  const pages={};
+  const pages = {};
 
-  pages.home=`
+  pages.home = `
     <div class="hero">
       <h2>VIRGO VPN Shop မှ ကြိုဆိုပါတယ် ✦</h2>
       <p>သင့် VPN ဝန်ဆောင်မှု၊ Wallet နှင့် ဝယ်ယူမှုများကို တစ်နေရာတည်းမှာ စီမံပါ။</p>
@@ -366,7 +443,7 @@ function render(){
       </div>
     </div>`;
 
-  pages.packages=`
+  pages.packages = `
     <div class="card">
       <h2>VPN Premium Packages</h2>
       <div class="grid">
@@ -388,7 +465,7 @@ function render(){
       <div class="notice">Package ဈေးနှုန်းများ အတည်ပြုပြီးမှ ဝယ်ယူမှုကို ဖွင့်ပေးပါမည်။</div>
     </div>`;
 
-  pages.wallet=`
+  pages.wallet = `
     <div class="stats">
       <div class="stat"><small>Wallet လက်ကျန်</small><strong>— MMK</strong></div>
       <div class="stat"><small>Pending Deposit</small><strong>—</strong></div>
@@ -398,13 +475,13 @@ function render(){
       <div class="notice">KPay ငွေဖြည့်ခြင်း၊ Screenshot တင်ခြင်းနှင့် Admin အတည်ပြုစနစ်ကို Backend ချိတ်ဆက်ပြီးမှ ဖွင့်ပေးပါမည်။</div>
     </div>`;
 
-  pages.orders=`
+  pages.orders = `
     <div class="card">
       <h2>My Orders</h2>
       <div class="notice">အော်ဒါမှတ်တမ်း မရှိသေးပါ။ Backend ချိတ်ဆက်ပြီးနောက် ဒီနေရာမှာ ပြသပါမည်။</div>
     </div>`;
 
-  pages.account=`
+  pages.account = `
     <div class="card">
       <h2>My Account</h2>
       <p>အကောင့်အချက်အလက်</p>
@@ -413,13 +490,8 @@ function render(){
       <button class="btn" onclick="logout()">Logout ထွက်ရန်</button>
     </div>`;
 
-  document.getElementById("view").innerHTML=pages[page] || pages.home;
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[char]));
+  document.getElementById("view").innerHTML =
+    pages[page] || pages.home;
 }
 </script>
 </body>
