@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
 <style>
-:root{--bg:#f4f5fb;--panel:#fff;--text:#17182b;--muted:#777b91;--line:#ececf3;--primary:#7255e8;--soft:#f0edff;--shadow:0 8px 30px #2520440c}
+:root{--bg:#f4f5fb;--panel:#fff;--text:#17182b;--muted:#777b91;--line:#ececf3;--primary:#7255e8;--soft:#f0edff;--shadow:0 8px 30px #2520440c;--green:#159b68;--red:#df4358}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
 button,input{font:inherit}
@@ -17,13 +17,13 @@ button{cursor:pointer}
 .login-card{background:var(--panel);padding:32px;border-radius:22px;width:100%;max-width:390px;box-shadow:var(--shadow)}
 .logo{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--primary)}
 .login-card h2{margin:12px 0 6px}
-.login-card p,.muted{color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:13px}
 input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;margin:8px 0 14px;outline:none;background:var(--panel);color:var(--text)}
 input:focus{border-color:var(--primary)}
 .btn{border:0;border-radius:11px;padding:12px 16px;background:var(--primary);color:white;font-weight:700}
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%}
-#error{color:#df4358;font-size:13px;line-height:1.5;margin-top:12px}
+#error{color:var(--red);font-size:13px;line-height:1.5;margin-top:12px}
 #app{display:none;min-height:100vh}
 .sidebar{width:245px;background:var(--panel);position:fixed;inset:0 auto 0 0;padding:25px 17px;border-right:1px solid var(--line);z-index:5}
 .brand{padding:5px 12px 30px}
@@ -39,26 +39,39 @@ input:focus{border-color:var(--primary)}
 .top p{margin:6px 0 0;color:var(--muted);font-size:13px}
 .admin-tag{background:var(--soft);color:var(--primary);padding:9px 13px;border-radius:20px;font-size:12px;font-weight:800}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
+.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
 .card-label{font-size:12px;color:var(--muted);font-weight:650}
-.card-value{font-size:27px;font-weight:850;margin-top:13px}
+.card-value{font-size:25px;font-weight:850;margin-top:13px;overflow-wrap:anywhere}
 .card-icon{font-size:20px;margin-bottom:15px}
-.section{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .section-head h2{font-size:17px;margin:0}
 .search{max-width:300px;margin:0}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
+table{width:100%;border-collapse:collapse;min-width:850px}
 th{text-align:left;font-size:11px;color:var(--muted);font-weight:750;padding:13px;border-bottom:1px solid var(--line)}
-td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:14px 13px;border-bottom:1px solid var(--line);font-size:12px}
 .uid{font-family:monospace;color:var(--muted);font-size:11px}
 .balance{font-weight:800;color:var(--primary)}
+.add-btn{border:0;background:var(--soft);color:var(--primary);padding:9px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap}
+.add-btn:hover{background:var(--primary);color:white}
 .pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .page-btn{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
 .page-btn:disabled{opacity:.35}
 .status{color:var(--muted);font-size:12px}
 .notice{padding:18px;background:var(--soft);color:var(--primary);border-radius:12px;font-size:13px}
 .mobile-menu{display:none}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#15132988;z-index:20;place-items:center;padding:18px}
+.modal-backdrop.show{display:grid}
+.modal{width:100%;max-width:420px;background:var(--panel);padding:25px;border-radius:20px;box-shadow:0 20px 70px #0002}
+.modal h2{margin:0 0 7px;font-size:20px}
+.modal-email{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:16px}
+.modal label{font-size:12px;font-weight:700}
+.modal-actions{display:flex;gap:10px;margin-top:12px}
+.cancel-btn{flex:1;padding:12px;border:1px solid var(--line);background:transparent;border-radius:10px;color:var(--text)}
+.confirm-btn{flex:1}
+.modal-message{font-size:13px;margin-top:12px;line-height:1.5}
+.success{color:var(--green)}
+.failure{color:var(--red)}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
 .sidebar{width:250px;transform:translateX(-100%);transition:.25s}
@@ -68,7 +81,7 @@ td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:12px}
 .top h1{font-size:20px}
 .cards{gap:10px}
 .card{padding:15px}
-.card-value{font-size:22px}
+.card-value{font-size:20px}
 .section{padding:15px}
 }
 </style>
@@ -78,9 +91,9 @@ td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:12px}
 <div class="login-wrap" id="loginView">
   <div class="login-card">
     <div class="logo">VIRGO</div>
-    <p>VPN WALLET SHOP · ADMIN</p>
+    <p class="muted">VPN WALLET SHOP · ADMIN</p>
     <h2>Admin Login</h2>
-    <p>Administrator account ဖြင့် ဝင်ရောက်ပါ။</p>
+    <p class="muted">Administrator account ဖြင့် ဝင်ရောက်ပါ။</p>
     <form id="loginForm">
       <label class="muted">Email Address</label>
       <input id="email" type="email" placeholder="Admin email" required>
@@ -120,20 +133,27 @@ td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:12px}
       </div>
       <div class="admin-tag">● ADMIN</div>
     </header>
-
-    <div id="content">
-      <div class="cards">
-        <div class="card"><div class="card-icon">♙</div><div class="card-label">Total Users</div><div class="card-value" id="totalUsers">—</div></div>
-        <div class="card"><div class="card-icon">💰</div><div class="card-label">Total Wallet Balance</div><div class="card-value" id="totalBalance">—</div></div>
-        <div class="card"><div class="card-icon">▤</div><div class="card-label">Total Orders</div><div class="card-value" id="totalOrders">—</div></div>
-        <div class="card"><div class="card-icon">⏳</div><div class="card-label">Pending Deposits</div><div class="card-value" id="pendingDeposits">—</div></div>
-      </div>
-      <div class="section">
-        <div class="section-head"><h2>System Overview</h2></div>
-        <div class="notice" id="overviewMessage">Dashboard data loading...</div>
-      </div>
-    </div>
+    <div id="content"></div>
   </main>
+</div>
+
+<!-- ADD BALANCE MODAL -->
+<div class="modal-backdrop" id="balanceModal">
+  <div class="modal">
+    <h2>Add Wallet Balance</h2>
+    <div class="modal-email" id="selectedEmail"></div>
+    <form id="balanceForm">
+      <label>Amount (MMK)</label>
+      <input id="amountInput" type="number" min="1" step="1" placeholder="ဥပမာ 5000" required>
+      <label>Note (Optional)</label>
+      <input id="noteInput" type="text" maxlength="200" placeholder="Payment received / Admin top-up">
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" id="cancelBalance">Cancel</button>
+        <button type="submit" class="btn confirm-btn" id="confirmBalance">Add Balance</button>
+      </div>
+      <div id="balanceMessage" class="modal-message"></div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -159,16 +179,31 @@ const content = document.getElementById("content");
 let currentPage = "overview";
 let currentPageNumber = 1;
 let currentSearch = "";
+let selectedCustomer = null;
 let searchTimer;
 
-async function api(path) {
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("en-US") + " MMK";
+}
+
+async function api(path, options = {}) {
   const user = auth.currentUser;
   if (!user) throw new Error("Please sign in again.");
 
   const token = await user.getIdToken(true);
   const response = await fetch(API + path, {
-    method: "GET",
-    headers: { "Authorization": "Bearer " + token }
+    method: options.method || "GET",
+    headers: {
+      "Authorization": "Bearer " + token,
+      ...(options.body ? {"Content-Type":"application/json"} : {})
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined
   });
 
   const data = await response.json().catch(() => ({}));
@@ -176,15 +211,12 @@ async function api(path) {
   if (!response.ok || data.success === false) {
     if (response.status === 403) {
       await auth.signOut();
-      throw new Error("Admin access denied. ဒီ Account မှာ Admin ခွင့်ပြုချက်မရှိပါ။");
+      throw new Error("Admin access denied.");
     }
-    throw new Error(data.error || "API request failed (" + response.status + ")");
+    throw new Error(data.message || data.error || "API request failed (" + response.status + ")");
   }
-  return data;
-}
 
-function money(value) {
-  return Number(value || 0).toLocaleString("en-US") + " MMK";
+  return data;
 }
 
 async function loadOverview() {
@@ -202,15 +234,22 @@ async function loadOverview() {
 
   try {
     const data = await api("/api/admin/overview");
-    const d = data.overview || data.data || data;
+    const d = data.overview || {};
 
-    document.getElementById("totalUsers").textContent = Number(d.total_users || 0).toLocaleString();
-    document.getElementById("totalBalance").textContent = money(d.total_wallet_balance);
-    document.getElementById("totalOrders").textContent = Number(d.total_orders || 0).toLocaleString();
-    document.getElementById("pendingDeposits").textContent = Number(d.pending_deposits || 0).toLocaleString();
-    document.getElementById("overviewMessage").textContent = "Admin API connected successfully.";
+    document.getElementById("totalUsers").textContent =
+      Number(d.total_users || 0).toLocaleString();
+    document.getElementById("totalBalance").textContent =
+      money(d.total_wallet_balance);
+    document.getElementById("totalOrders").textContent =
+      Number(d.total_orders || 0).toLocaleString();
+    document.getElementById("pendingDeposits").textContent =
+      Number(d.pending_deposits || 0).toLocaleString();
+
+    document.getElementById("overviewMessage").textContent =
+      "Admin API connected successfully.";
   } catch (e) {
-    showError(e);
+    const msg = document.getElementById("overviewMessage");
+    if (msg) msg.textContent = e.message;
   }
 }
 
@@ -223,13 +262,23 @@ async function loadUsers() {
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>EMAIL</th><th>FIREBASE UID</th><th>WALLET BALANCE</th><th>REGISTERED</th></tr></thead>
-          <tbody id="usersBody"><tr><td colspan="5">Loading users...</td></tr></tbody>
+          <thead>
+            <tr>
+              <th>ID</th><th>EMAIL</th><th>FIREBASE UID</th>
+              <th>WALLET BALANCE</th><th>REGISTERED</th><th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="6">Loading users...</td></tr>
+          </tbody>
         </table>
       </div>
       <div class="pagination">
         <span class="status" id="pageInfo">Loading...</span>
-        <div><button class="page-btn" id="prevBtn">Previous</button> <button class="page-btn" id="nextBtn">Next</button></div>
+        <div>
+          <button class="page-btn" id="prevBtn">Previous</button>
+          <button class="page-btn" id="nextBtn">Next</button>
+        </div>
       </div>
     </div>`;
 
@@ -245,26 +294,24 @@ async function loadUsers() {
   await fetchUsers();
 }
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[c]);
-}
-
 async function fetchUsers() {
   const body = document.getElementById("usersBody");
   if (!body) return;
-  body.innerHTML = '<tr><td colspan="5">Loading users...</td></tr>';
+
+  body.innerHTML = '<tr><td colspan="6">Loading users...</td></tr>';
 
   try {
     const params = new URLSearchParams({
       page: String(currentPageNumber),
       limit: "20"
     });
-    if (currentSearch.trim()) params.set("search", currentSearch.trim());
+
+    if (currentSearch.trim()) {
+      params.set("search", currentSearch.trim());
+    }
 
     const data = await api("/api/admin/users?" + params.toString());
-    const users = data.users || data.data?.users || [];
+    const users = data.users || [];
 
     body.innerHTML = users.length ? users.map(u => `
       <tr>
@@ -273,19 +320,39 @@ async function fetchUsers() {
         <td class="uid">${escapeHtml(u.firebase_uid)}</td>
         <td class="balance">${money(u.balance_mmk)}</td>
         <td>${escapeHtml(u.created_at || "—")}</td>
+        <td>
+          <button class="add-btn"
+            data-id="${escapeHtml(u.id)}"
+            data-email="${escapeHtml(u.email)}"
+            data-balance="${escapeHtml(u.balance_mmk)}">
+            + Add Balance
+          </button>
+        </td>
       </tr>
-    `).join("") : '<tr><td colspan="5">No users found.</td></tr>';
+    `).join("") : '<tr><td colspan="6">No users found.</td></tr>';
 
-    const pagination = data.pagination || data.data?.pagination || {};
-    const page = Number(pagination.page || currentPageNumber);
-    const totalPages = Number(pagination.total_pages || pagination.pages || 1);
-    const total = Number(pagination.total || pagination.total_users || users.length);
+    body.querySelectorAll(".add-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        openBalanceModal({
+          id: Number(button.dataset.id),
+          email: button.dataset.email,
+          balance: Number(button.dataset.balance || 0)
+        });
+      });
+    });
+
+    const pagination = data.pagination || {};
+    const totalPages = Number(pagination.total_pages || 1);
+    const total = Number(pagination.total || users.length);
 
     document.getElementById("pageInfo").textContent =
-      `Page ${page} / ${totalPages} · ${total} users`;
+      `Page ${currentPageNumber} / ${totalPages} · ${total} users`;
 
-    document.getElementById("prevBtn").disabled = currentPageNumber <= 1;
-    document.getElementById("nextBtn").disabled = currentPageNumber >= totalPages;
+    document.getElementById("prevBtn").disabled =
+      currentPageNumber <= 1;
+
+    document.getElementById("nextBtn").disabled =
+      currentPageNumber >= totalPages;
 
     document.getElementById("prevBtn").onclick = () => {
       if (currentPageNumber > 1) {
@@ -293,28 +360,118 @@ async function fetchUsers() {
         fetchUsers();
       }
     };
+
     document.getElementById("nextBtn").onclick = () => {
       if (currentPageNumber < totalPages) {
         currentPageNumber++;
         fetchUsers();
       }
     };
+
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="5">${escapeHtml(e.message)}</td></tr>`;
+    body.innerHTML =
+      `<tr><td colspan="6">${escapeHtml(e.message)}</td></tr>`;
   }
 }
 
-function showError(e) {
-  const msg = document.getElementById("overviewMessage");
-  if (msg) msg.textContent = e.message;
-  else alert(e.message);
+function openBalanceModal(customer) {
+  selectedCustomer = customer;
+
+  document.getElementById("selectedEmail").textContent =
+    customer.email + " · Current balance: " + money(customer.balance);
+
+  document.getElementById("amountInput").value = "";
+  document.getElementById("noteInput").value = "";
+
+  const message = document.getElementById("balanceMessage");
+  message.textContent = "";
+  message.className = "modal-message";
+
+  document.getElementById("confirmBalance").disabled = false;
+  document.getElementById("confirmBalance").textContent = "Add Balance";
+
+  document.getElementById("balanceModal").classList.add("show");
+  document.getElementById("amountInput").focus();
 }
+
+function closeBalanceModal() {
+  document.getElementById("balanceModal").classList.remove("show");
+  selectedCustomer = null;
+}
+
+document.getElementById("cancelBalance").addEventListener("click", closeBalanceModal);
+
+document.getElementById("balanceModal").addEventListener("click", e => {
+  if (e.target.id === "balanceModal") closeBalanceModal();
+});
+
+document.getElementById("balanceForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!selectedCustomer) return;
+
+  const amount = Number(document.getElementById("amountInput").value);
+  const note = document.getElementById("noteInput").value.trim();
+  const button = document.getElementById("confirmBalance");
+  const message = document.getElementById("balanceMessage");
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    message.textContent = "မှန်ကန်တဲ့ MMK ပမာဏ ထည့်ပါ။";
+    message.className = "modal-message failure";
+    return;
+  }
+
+  const confirmed = confirm(
+    selectedCustomer.email + " ရဲ့ Wallet ထဲကို " +
+    money(amount) + " ဖြည့်မှာ သေချာပါသလား?"
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+  message.textContent = "Wallet ဖြည့်နေပါတယ်...";
+  message.className = "modal-message";
+
+  try {
+    const result = await api("/api/admin/wallet/add", {
+      method: "POST",
+      body: {
+        customer_id: selectedCustomer.id,
+        amount_mmk: amount,
+        note
+      }
+    });
+
+    message.textContent =
+      "အောင်မြင်ပါပြီ။ Balance အသစ်: " +
+      money(result.new_balance);
+
+    message.className = "modal-message success";
+
+    await fetchUsers();
+
+    button.textContent = "Completed";
+
+    setTimeout(() => {
+      closeBalanceModal();
+    }, 1800);
+
+  } catch (error) {
+    message.textContent = "မအောင်မြင်ပါ: " + error.message;
+    message.className = "modal-message failure";
+    button.disabled = false;
+    button.textContent = "Try Again";
+  }
+});
 
 function showComingSoon(name) {
   content.innerHTML = `
     <div class="section">
       <div class="section-head"><h2>${escapeHtml(name)}</h2></div>
-      <div class="notice">${escapeHtml(name)} management ကို နောက်အဆင့်မှာ API နဲ့ ချိတ်ဆက်ပေးပါမယ်။</div>
+      <div class="notice">
+        ${escapeHtml(name)} management ကို နောက်အဆင့်မှာ ချိတ်ဆက်ပေးပါမယ်။
+      </div>
     </div>`;
 }
 
@@ -334,7 +491,9 @@ async function openPage(page) {
     transactions: "Transactions"
   };
 
-  document.getElementById("pageTitle").innerHTML = `<h1>${titles[page]}</h1>`;
+  document.getElementById("pageTitle").innerHTML =
+    `<h1>${titles[page]}</h1>`;
+
   document.getElementById("sidebar").classList.remove("open");
 
   if (page === "overview") await loadOverview();
@@ -352,7 +511,9 @@ document.getElementById("menuBtn").addEventListener("click", () => {
 
 document.getElementById("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+
   errorBox.textContent = "";
+
   const btn = document.getElementById("loginBtn");
   btn.disabled = true;
   btn.textContent = "Signing in...";
@@ -370,7 +531,9 @@ document.getElementById("loginForm").addEventListener("submit", async e => {
   }
 });
 
-document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  auth.signOut();
+});
 
 auth.onAuthStateChanged(async user => {
   if (!user) {
@@ -381,11 +544,15 @@ auth.onAuthStateChanged(async user => {
 
   try {
     await api("/api/admin/overview");
+
     loginView.style.display = "none";
     app.style.display = "block";
+
     await openPage("overview");
+
   } catch (e) {
     if (auth.currentUser) await auth.signOut();
+
     loginView.style.display = "grid";
     app.style.display = "none";
     errorBox.textContent = e.message;
