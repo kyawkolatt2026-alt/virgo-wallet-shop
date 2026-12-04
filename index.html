@@ -1,265 +1,382 @@
 
 <!DOCTYPE html>
-<html lang="my" data-theme="light">
+<html lang="my">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6957ef">
+<meta name="theme-color" content="#7657f6">
 <title>VIRGO VPN Wallet Shop</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
-  --bg:#f4f5fc;
+  --primary:#7657f6;
+  --primary2:#9b6cff;
+  --bg:#f6f7fc;
   --panel:#ffffff;
-  --ink:#19213a;
-  --muted:#8991a8;
-  --line:#e9eaf3;
-  --primary:#6957ef;
+  --ink:#202238;
+  --muted:#85879b;
+  --line:#ececf4;
   --soft:#f0edff;
-  --nav:rgba(255,255,255,.88);
-  --shadow:0 15px 45px rgba(49,39,120,.13);
+  --shadow:0 12px 35px rgba(39,32,90,.07);
+  --danger:#e65376;
 }
 
 [data-theme="dark"]{
-  --bg:#0d1222;
-  --panel:#171e32;
-  --ink:#edf0ff;
-  --muted:#929bb4;
-  --line:#29324b;
-  --primary:#8878ff;
-  --soft:#292546;
-  --nav:rgba(23,30,50,.92);
-  --shadow:0 15px 45px rgba(0,0,0,.38);
+  --bg:#11121c;
+  --panel:#1c1d2b;
+  --ink:#f3f2ff;
+  --muted:#a2a2b7;
+  --line:#303143;
+  --soft:#29233f;
+  --shadow:0 12px 35px rgba(0,0,0,.2);
 }
 
 *{box-sizing:border-box}
 
 body{
   margin:0;
-  min-height:100vh;
   background:var(--bg);
   color:var(--ink);
-  font:14px/1.75 'Noto Sans Myanmar',sans-serif;
-  transition:background .2s,color .2s;
+  font-family:Inter,"Noto Sans Myanmar",sans-serif;
+  transition:background .25s,color .25s;
+  min-height:100vh;
 }
 
 button,input{font:inherit}
 button{cursor:pointer}
-#app,#authScreen{display:none}
 
-/* MAIN LAYOUT */
-
-main{
-  width:100%;
-  max-width:1250px;
+.app{
+  max-width:1100px;
   margin:auto;
-  padding:30px 25px 130px;
+  padding:25px 24px 115px;
 }
 
 header{
   display:flex;
-  justify-content:space-between;
   align-items:center;
+  justify-content:space-between;
   gap:15px;
-  margin-bottom:25px;
+  margin-bottom:30px;
 }
 
-h1{font-size:23px;margin:0;font-weight:700}
-h2{font-size:17px;margin:0 0 12px}
+.brand-title{
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:-.7px;
+  margin:0;
+}
 
-small,.muted{color:var(--muted)}
-
-.user-email{
-  max-width:200px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.brand-subtitle{
   color:var(--muted);
   font-size:12px;
+  margin-top:5px;
 }
 
-/* BUTTONS */
-
-.btn{
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:10px 15px;
-  background:var(--panel);
-  color:var(--ink);
-  font-weight:700;
-  transition:.2s;
+.header-email{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+  word-break:break-all;
 }
 
-.btn:hover{transform:translateY(-1px)}
-
-.btn.primary{
-  background:linear-gradient(135deg,#8877ff,#5945dc);
-  color:white;
-  border:0;
-  box-shadow:0 6px 18px #6957ef35;
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
 
-.btn:disabled{opacity:.5;cursor:not-allowed}
-
-/* CARDS */
-
-.card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:20px;
-  margin-bottom:16px;
-  box-shadow:0 5px 20px rgba(30,35,80,.025);
-}
-
-.hero{
-  background:linear-gradient(125deg,#4d3cc8,#8b78ff);
-  color:white;
-  padding:30px;
-  border-radius:23px;
-  margin-bottom:17px;
-  box-shadow:0 14px 35px #6957ef30;
-  position:relative;
-  overflow:hidden;
-}
-
-.hero:after{
-  content:"✦";
-  position:absolute;
-  right:25px;
-  top:8px;
-  font-size:95px;
-  opacity:.13;
-}
-
-.hero h2{font-size:22px}
-.hero p{color:#eeeaff;max-width:520px}
-
-.stats{
+.icon-btn{
+  width:44px;
+  height:44px;
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-}
-
-.stat{
-  background:var(--panel);
+  place-items:center;
   border:1px solid var(--line);
-  padding:18px;
-  border-radius:18px;
-}
-
-.stat small{display:block}
-.stat strong{font-size:20px}
-
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:14px;
-}
-
-.plan{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:20px;
-}
-
-.price{
-  font-size:20px;
-  font-weight:700;
-  color:var(--primary);
-  margin:12px 0;
-}
-
-.quick{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-
-.quick button{
-  background:var(--panel);
-  border:1px solid var(--line);
-  padding:16px;
   border-radius:15px;
+  background:var(--panel);
   color:var(--ink);
-  text-align:left;
+  font-size:21px;
+  box-shadow:var(--shadow);
   transition:.2s;
 }
 
-.quick button:hover{
+.icon-btn:hover{
   border-color:var(--primary);
   transform:translateY(-2px);
 }
 
-.quick b{display:block;margin-top:5px}
-
-.notice{
-  background:var(--soft);
-  padding:13px;
-  border-radius:12px;
-  color:var(--muted);
-  margin-top:13px;
-  font-size:12px;
-}
-
-/* FLOATING NAVIGATION */
-
-.mobile{
-  position:fixed;
-  z-index:1000;
-  bottom:22px;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(590px,calc(100% - 28px));
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:5px;
-  padding:9px;
-  border:1px solid var(--line);
-  border-radius:24px;
-  background:var(--nav);
-  box-shadow:var(--shadow);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-}
-
-.mobile button{
-  min-width:0;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  border-radius:17px;
-  padding:9px 2px;
-  font-size:10px;
+.logout-btn{
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:0 16px;
+  border:1px solid #f5dce4;
+  border-radius:15px;
+  background:#fff1f5;
+  color:#d94e73;
+  font-size:13px;
+  font-weight:700;
   transition:.2s;
 }
 
-.mobile button span{
-  display:block;
-  font-size:21px;
-  line-height:1.4;
-  margin-bottom:3px;
+.logout-btn:hover{
+  background:#ffe4ec;
+  transform:translateY(-2px);
 }
 
-.mobile button.on{
-  color:#fff;
-  background:linear-gradient(135deg,#8877ff,#5945dc);
-  font-weight:700;
-  box-shadow:0 5px 16px #6957ef40;
+[data-theme="dark"] .logout-btn{
+  background:#35212e;
+  border-color:#523044;
+  color:#ff91ad;
 }
 
-.mobile button:active{transform:scale(.94)}
+[data-theme="dark"] .logout-btn:hover{
+  background:#44283a;
+}
 
-/* AUTH SCREEN */
+.page-title{
+  font-size:25px;
+  font-weight:800;
+  margin:0 0 7px;
+}
 
-.auth-wrap{
-  min-height:100vh;
+.page-description{
+  font-size:13px;
+  color:var(--muted);
+  margin:0 0 24px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:23px;
+  padding:23px;
+  box-shadow:var(--shadow);
+}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  color:white;
+  background:linear-gradient(125deg,#7657f6,#a16cff);
+  border:0;
+  padding:28px;
+  margin-bottom:20px;
+}
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  right:-55px;
+  top:-75px;
+}
+
+.hero-label{
+  font-size:13px;
+  opacity:.85;
+  margin-bottom:12px;
+}
+
+.hero-balance{
+  font-size:34px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.hero-caption{
+  font-size:12px;
+  opacity:.85;
+}
+
+.hero-icon{
+  position:absolute;
+  right:25px;
+  bottom:22px;
+  font-size:54px;
+  opacity:.9;
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.stat-card{
+  padding:20px;
+}
+
+.stat-icon{
+  width:42px;
+  height:42px;
   display:grid;
   place-items:center;
-  padding:20px;
+  background:var(--soft);
+  color:var(--primary);
+  border-radius:14px;
+  font-size:20px;
+  margin-bottom:15px;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+.stat-value{
+  font-size:20px;
+  font-weight:800;
+}
+
+.section-title{
+  font-size:16px;
+  font-weight:800;
+  margin:0 0 15px;
+}
+
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+
+.info-row:last-child{border-bottom:0}
+.info-label{color:var(--muted)}
+.info-value{font-weight:700;text-align:right;word-break:break-word}
+
+.package-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.package-card{
+  padding:22px;
+}
+
+.package-name{
+  font-size:17px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+
+.package-price{
+  font-size:25px;
+  font-weight:800;
+  color:var(--primary);
+  margin-bottom:12px;
+}
+
+.package-detail{
+  color:var(--muted);
+  font-size:12px;
+  line-height:2;
+}
+
+.primary-btn{
+  width:100%;
+  min-height:47px;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(120deg,var(--primary),var(--primary2));
+  color:white;
+  font-size:13px;
+  font-weight:700;
+  margin-top:17px;
+  transition:.2s;
+}
+
+.primary-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(118,87,246,.25);
+}
+
+.secondary-btn{
+  min-height:43px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--panel);
+  color:var(--ink);
+  padding:0 16px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.empty-state{
+  padding:35px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.empty-icon{
+  font-size:35px;
+  margin-bottom:12px;
+}
+
+.bottom-nav{
+  position:fixed;
+  z-index:50;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:4px;
+  width:min(590px,calc(100% - 28px));
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--panel);
+  box-shadow:0 15px 45px rgba(20,20,50,.15);
+}
+
+.nav-item{
+  flex:1;
+  min-width:0;
+  border:0;
+  border-radius:15px;
+  background:transparent;
+  color:var(--muted);
+  padding:9px 5px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  font-size:10px;
+  font-weight:700;
+  transition:.2s;
+}
+
+.nav-icon{font-size:19px;line-height:1}
+
+.nav-item.active{
+  color:var(--primary);
+  background:var(--soft);
+}
+
+.auth-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
 }
 
 .auth-card{
@@ -267,195 +384,232 @@ small,.muted{color:var(--muted)}
   max-width:420px;
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:23px;
-  padding:27px;
+  border-radius:25px;
+  padding:30px;
   box-shadow:var(--shadow);
 }
 
-.auth-brand{
-  text-align:center;
+.auth-logo{
+  width:60px;
+  height:60px;
+  display:grid;
+  place-items:center;
+  margin:0 auto 18px;
+  border-radius:19px;
+  color:white;
   font-size:25px;
-  font-weight:700;
-  margin-bottom:8px;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
 }
 
-.auth-brand span{color:var(--primary)}
+.auth-heading{
+  text-align:center;
+  font-size:23px;
+  font-weight:800;
+  margin:0 0 8px;
+}
 
-.auth-sub{
+.auth-description{
   text-align:center;
   color:var(--muted);
-  margin-bottom:22px;
+  font-size:12px;
+  margin:0 0 25px;
 }
 
-.field{margin-bottom:15px}
-.field label{display:block;font-weight:600;margin-bottom:7px}
+.field-label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin:16px 0 8px;
+}
 
-.field input{
+.field{
   width:100%;
-  padding:13px;
+  height:48px;
   border:1px solid var(--line);
-  border-radius:12px;
+  border-radius:13px;
   background:var(--bg);
   color:var(--ink);
+  padding:0 14px;
   outline:none;
+  font-size:13px;
 }
 
-.field input:focus{border-color:var(--primary)}
+.field:focus{border-color:var(--primary)}
 
-.auth-actions{
-  display:grid;
-  gap:10px;
-  margin-top:19px;
+.auth-submit{
+  width:100%;
+  height:49px;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(120deg,var(--primary),var(--primary2));
+  color:white;
+  font-weight:800;
+  margin-top:22px;
 }
 
-.auth-actions button{width:100%}
-
-.switch{
+.auth-switch{
   text-align:center;
-  margin-top:18px;
+  font-size:12px;
   color:var(--muted);
+  margin-top:20px;
 }
 
-.switch button{
+.auth-switch button{
   border:0;
   background:none;
   color:var(--primary);
-  font-weight:700;
+  font-weight:800;
 }
 
 .message{
   display:none;
   padding:12px;
-  border-radius:10px;
-  margin:12px 0;
-  font-size:13px;
-  overflow-wrap:anywhere;
+  margin-top:15px;
+  border-radius:12px;
+  font-size:12px;
+  line-height:1.7;
 }
 
 .message.error{
   display:block;
-  background:#feecec;
-  color:#b42318;
+  background:#fff0f2;
+  color:#cf4564;
 }
 
 .message.success{
   display:block;
-  background:#e8f8ee;
-  color:#18763b;
+  background:#eafaf1;
+  color:#218454;
 }
 
-/* RESPONSIVE */
+.loading{
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  padding:40px 10px;
+}
 
-@media(max-width:600px){
-  main{padding:17px 13px 115px}
-  header{align-items:flex-start}
-  h1{font-size:19px}
-  .stats{grid-template-columns:1fr 1fr}
-  .stat{padding:14px}
+.hidden{display:none!important}
+
+@media(max-width:650px){
+  .app{padding:20px 16px 110px}
+  .brand-title{font-size:19px}
+  .header-actions{gap:7px}
+  .icon-btn{width:41px;height:41px}
+  .logout-btn{
+    width:41px;
+    height:41px;
+    padding:0;
+  }
+  .logout-text{display:none}
   .hero{padding:23px}
-  .hero h2{font-size:19px}
-  .mobile{bottom:calc(12px + env(safe-area-inset-bottom))}
+  .hero-balance{font-size:29px}
+  .stats-grid{gap:11px}
+  .stat-card{padding:16px}
+  .package-grid{grid-template-columns:1fr}
+  .card{border-radius:19px}
 }
 
-@media(min-width:801px){
-  main{padding-top:35px}
-  .mobile{bottom:22px}
+@media(min-width:800px){
+  .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
 </head>
 
 <body>
 
-<!-- AUTH SCREEN -->
-
-<div id="authScreen" class="auth-wrap">
+<div id="authScreen" class="auth-screen">
   <div class="auth-card">
+    <div class="auth-logo">V</div>
+    <h1 class="auth-heading" id="authHeading">Welcome Back</h1>
+    <p class="auth-description" id="authDescription">
+      Sign in to your VIRGO VPN account
+    </p>
 
-    <div class="auth-brand"><span>✦</span> VIRGO VPN</div>
+    <form id="authForm">
+      <label class="field-label">Email Address</label>
+      <input class="field" id="email" type="email"
+        placeholder="Enter your email" autocomplete="email" required>
 
-    <div class="auth-sub" id="authSubtitle">
-      Wallet Shop မှ ကြိုဆိုပါတယ်
-    </div>
+      <label class="field-label">Password</label>
+      <input class="field" id="password" type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password" minlength="6" required>
+
+      <button class="auth-submit" id="authSubmit" type="submit">
+        Sign In
+      </button>
+    </form>
 
     <div id="authMessage" class="message"></div>
 
-    <form id="authForm">
-
-      <div class="field">
-        <label>Email Address</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="သင့် Email ထည့်ပါ"
-          autocomplete="email"
-          required
-        >
-      </div>
-
-      <div class="field">
-        <label>Password</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Password အနည်းဆုံး 6 လုံး"
-          minlength="6"
-          autocomplete="current-password"
-          required
-        >
-      </div>
-
-      <div class="auth-actions">
-        <button class="btn primary" id="submitAuth" type="submit">
-          Login ဝင်ရန်
-        </button>
-      </div>
-
-    </form>
-
-    <div class="switch">
-      <span id="switchText">အကောင့်မရှိသေးဘူးလား။</span>
-      <button id="switchMode" type="button">Register လုပ်ရန်</button>
+    <div class="auth-switch">
+      <span id="switchText">Don't have an account?</span>
+      <button id="switchAuth" type="button">Create Account</button>
     </div>
-
   </div>
 </div>
 
+<div id="app" class="app hidden">
 
-<!-- CUSTOMER APP -->
+  <header>
+    <div>
+      <h1 class="brand-title">VIRGO VPN</h1>
+      <div class="brand-subtitle">Premium Wallet Shop</div>
+      <div class="header-email" id="headerEmail"></div>
+    </div>
 
-<div id="app">
+    <div class="header-actions">
+      <button class="icon-btn" onclick="theme()"
+        aria-label="Change theme" title="Change Theme">
+        <span id="themeIcon">☾</span>
+      </button>
 
-  <main>
+      <button class="logout-btn" onclick="logout()"
+        aria-label="Logout">
+        <span>↗</span>
+        <span class="logout-text">Logout</span>
+      </button>
+    </div>
+  </header>
 
-    <header>
-      <div>
-        <h1 id="title">Dashboard</h1>
-        <small>VIRGO VPN Wallet Shop</small>
-        <div class="user-email" id="headerEmail"></div>
-      </div>
-
-      <div style="display:flex;gap:7px;flex-wrap:wrap">
-        <button class="btn" onclick="theme()">◐ Theme</button>
-        <button class="btn" onclick="logout()">Logout</button>
-      </div>
-    </header>
-
-    <div id="view"></div>
-
+  <main id="mainContent">
+    <div class="loading">Loading...</div>
   </main>
-
-  <!-- FLOATING MENU -->
-
-  <nav class="mobile" id="mobile"></nav>
 
 </div>
 
+<nav id="bottomNav" class="bottom-nav hidden">
+  <button class="nav-item active" data-page="dashboard">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </button>
+
+  <button class="nav-item" data-page="packages">
+    <span class="nav-icon">▣</span>
+    <span>Packages</span>
+  </button>
+
+  <button class="nav-item" data-page="wallet">
+    <span class="nav-icon">◈</span>
+    <span>Wallet</span>
+  </button>
+
+  <button class="nav-item" data-page="orders">
+    <span class="nav-icon">▤</span>
+    <span>Orders</span>
+  </button>
+
+  <button class="nav-item" data-page="account">
+    <span class="nav-icon">♙</span>
+    <span>Account</span>
+  </button>
+</nav>
 
 <script type="module">
-
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
   getAuth,
@@ -465,9 +619,7 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-
 /* FIREBASE CONFIG */
-
 const firebaseConfig = {
   apiKey: "AIzaSyCFYW9uE4vn_0KqhoDC1hKaM0_uFx8w9rg",
   authDomain: "virgo-vpn-panel-624bb.firebaseapp.com",
@@ -477,38 +629,55 @@ const firebaseConfig = {
   appId: "1:306616479145:web:3b7a3cbf53d796305968b8"
 };
 
-
 /* API CONFIG */
-
-const API_URL =
+const API_BASE =
   "https://virgo-wallet-api.kyawkolatt2026.workers.dev";
-
-
-/* INITIALIZE FIREBASE */
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 
-
-/* ELEMENTS */
-
-const authScreen = document.getElementById("authScreen");
-const dashboard = document.getElementById("app");
-const authForm = document.getElementById("authForm");
-const authMessage = document.getElementById("authMessage");
-const submitAuth = document.getElementById("submitAuth");
-
-
-/* APP STATE */
-
-let authMode = "login";
-let page = "home";
+let isRegister = false;
 let currentUser = null;
-let verifiedUser = null;
-let checkingAuth = false;
 
+/* THEME */
+function updateThemeIcon(){
+  const icon = document.getElementById("themeIcon");
+  if(!icon) return;
 
-/* AUTH MESSAGE */
+  icon.textContent =
+    document.documentElement.dataset.theme === "dark"
+      ? "☀"
+      : "☾";
+}
+
+const savedTheme = localStorage.getItem("virgo-theme");
+
+if(savedTheme === "dark" || savedTheme === "light"){
+  document.documentElement.dataset.theme = savedTheme;
+}else{
+  document.documentElement.dataset.theme = "light";
+}
+
+updateThemeIcon();
+
+window.theme = function(){
+  const root = document.documentElement;
+
+  root.dataset.theme =
+    root.dataset.theme === "dark" ? "light" : "dark";
+
+  localStorage.setItem("virgo-theme",root.dataset.theme);
+  updateThemeIcon();
+};
+
+/* AUTH UI */
+const authForm = document.getElementById("authForm");
+const authHeading = document.getElementById("authHeading");
+const authDescription = document.getElementById("authDescription");
+const authSubmit = document.getElementById("authSubmit");
+const authMessage = document.getElementById("authMessage");
+const switchAuth = document.getElementById("switchAuth");
+const switchText = document.getElementById("switchText");
 
 function showMessage(message,type="error"){
   authMessage.textContent = message;
@@ -520,55 +689,33 @@ function clearMessage(){
   authMessage.className = "message";
 }
 
-
-/* LOGIN / REGISTER MODE */
-
-function setAuthMode(mode){
-
-  authMode = mode;
-
+function updateAuthMode(){
   clearMessage();
 
-  document.getElementById("authSubtitle").textContent =
-    mode === "login"
-      ? "သင့်အကောင့်သို့ Login ဝင်ပါ"
-      : "VIRGO VPN အကောင့်အသစ်ဖွင့်ပါ";
-
-  submitAuth.textContent =
-    mode === "login"
-      ? "Login ဝင်ရန်"
-      : "Register လုပ်ရန်";
-
-  document.getElementById("switchText").textContent =
-    mode === "login"
-      ? "အကောင့်မရှိသေးဘူးလား။"
-      : "အကောင့်ရှိပြီးသားလား။";
-
-  document.getElementById("switchMode").textContent =
-    mode === "login"
-      ? "Register လုပ်ရန်"
-      : "Login ဝင်ရန်";
-
-  document.getElementById("password").autocomplete =
-    mode === "login"
-      ? "current-password"
-      : "new-password";
+  if(isRegister){
+    authHeading.textContent = "Create Account";
+    authDescription.textContent =
+      "Register your VIRGO VPN account";
+    authSubmit.textContent = "Create Account";
+    switchText.textContent = "Already have an account?";
+    switchAuth.textContent = "Sign In";
+  }else{
+    authHeading.textContent = "Welcome Back";
+    authDescription.textContent =
+      "Sign in to your VIRGO VPN account";
+    authSubmit.textContent = "Sign In";
+    switchText.textContent = "Don't have an account?";
+    switchAuth.textContent = "Create Account";
+  }
 }
 
-
-document.getElementById("switchMode").addEventListener("click",()=>{
-  setAuthMode(
-    authMode === "login" ? "register" : "login"
-  );
+switchAuth.addEventListener("click",()=>{
+  isRegister = !isRegister;
+  updateAuthMode();
 });
 
-
-/* FIREBASE AUTH */
-
 authForm.addEventListener("submit",async(event)=>{
-
   event.preventDefault();
-
   clearMessage();
 
   const email =
@@ -577,579 +724,350 @@ authForm.addEventListener("submit",async(event)=>{
   const password =
     document.getElementById("password").value;
 
-  submitAuth.disabled = true;
-  submitAuth.textContent = "ခဏစောင့်ပါ...";
+  authSubmit.disabled = true;
+  authSubmit.textContent = "Please wait...";
 
   try{
-
-    if(authMode === "register"){
-
+    if(isRegister){
       await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
+        auth,email,password
       );
-
     }else{
-
       await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
+        auth,email,password
       );
-
     }
-
   }catch(error){
-
     const messages = {
-
-      "auth/email-already-in-use":
-        "ဒီ Email နဲ့ အကောင့်ရှိပြီးသားပါ။ Login ဝင်ပါ။",
-
-      "auth/invalid-email":
-        "Email ပုံစံမှားနေပါတယ်။",
-
-      "auth/weak-password":
-        "Password အနည်းဆုံး 6 လုံး ထည့်ပါ။",
-
-      "auth/invalid-credential":
-        "Email သို့မဟုတ် Password မှားနေပါတယ်။",
-
-      "auth/user-disabled":
-        "ဒီအကောင့်ကို ပိတ်ထားပါတယ်။",
-
-      "auth/too-many-requests":
-        "ကြိုးစားမှုများနေပါတယ်။ ခဏစောင့်ပြီး ပြန်လုပ်ပါ။",
-
-      "auth/network-request-failed":
-        "Internet ချိတ်ဆက်မှုကို စစ်ဆေးပါ။"
-
+      "auth/email-already-in-use":"This email is already registered.",
+      "auth/invalid-email":"Invalid email address.",
+      "auth/weak-password":"Password must be at least 6 characters.",
+      "auth/invalid-credential":"Incorrect email or password.",
+      "auth/network-request-failed":"Network connection failed."
     };
 
     showMessage(
-      messages[error.code] ||
-      "Firebase Error: " + (error.message || error.code)
+      messages[error.code] || error.message,
+      "error"
     );
-
   }finally{
-
-    submitAuth.disabled = false;
-
-    submitAuth.textContent =
-      authMode === "login"
-        ? "Login ဝင်ရန်"
-        : "Register လုပ်ရန်";
-
+    authSubmit.disabled = false;
+    updateAuthMode();
   }
-
 });
 
-
-/* CLOUDFLARE API AUTHENTICATION */
-
+/* VERIFY FIREBASE TOKEN WITH CLOUDFLARE WORKER */
 async function verifyWithAPI(user){
+  const idToken = await user.getIdToken(true);
 
-  const token = await user.getIdToken(true);
-
-  let response;
-
-  try{
-
-    response = await fetch(
-      API_URL + "/api/auth/check",
-      {
-        method:"GET",
-        headers:{
-          "Authorization":"Bearer " + token
-        },
-        cache:"no-store"
+  const response = await fetch(
+    API_BASE + "/api/auth/check",
+    {
+      method:"GET",
+      headers:{
+        "Authorization":"Bearer " + idToken,
+        "Content-Type":"application/json"
       }
-    );
+    }
+  );
 
-  }catch(error){
+  const data = await response.json();
 
+  if(!response.ok || data.success === false){
     throw new Error(
-      "Cloudflare API ချိတ်ဆက်မရပါ: " +
-      (error.message || error)
+      data.error || data.message || "API verification failed"
     );
-
   }
 
-  const responseText = await response.text();
-
-  let result;
-
-  try{
-
-    result = JSON.parse(responseText);
-
-  }catch{
-
-    throw new Error(
-      "API မှ JSON မဟုတ်သော Response ပြန်လာသည်။ HTTP " +
-      response.status
-    );
-
-  }
-
-  if(!response.ok){
-
-    throw new Error(
-      "HTTP " + response.status + ": " +
-      (result.debug || result.message || "API authentication failed")
-    );
-
-  }
-
-  if(!result.success || !result.authenticated){
-
-    throw new Error(
-      result.debug || result.message || "Authentication failed"
-    );
-
-  }
-
-  if(result.uid !== user.uid){
-
-    throw new Error("Firebase UID မကိုက်ညီပါ။");
-
-  }
-
-  return result;
-
+  return data;
 }
-
 
 /* AUTH STATE */
-
 onAuthStateChanged(auth,async(user)=>{
-
-  if(checkingAuth) return;
-
-  currentUser = user;
-  verifiedUser = null;
-
   if(!user){
+    currentUser = null;
 
-    dashboard.style.display = "none";
-    authScreen.style.display = "grid";
+    document.getElementById("authScreen")
+      .classList.remove("hidden");
 
-    submitAuth.disabled = false;
+    document.getElementById("app")
+      .classList.add("hidden");
+
+    document.getElementById("bottomNav")
+      .classList.add("hidden");
 
     return;
-
   }
-
-  checkingAuth = true;
-
-  dashboard.style.display = "none";
-  authScreen.style.display = "grid";
-
-  submitAuth.disabled = true;
-
-  showMessage(
-    "Firebase နှင့် Cloudflare API ကို စစ်ဆေးနေပါတယ်...",
-    "success"
-  );
 
   try{
+    await verifyWithAPI(user);
 
-    verifiedUser = await verifyWithAPI(user);
+    currentUser = user;
 
-    document.getElementById("headerEmail").textContent =
-      user.email || "";
+    document.getElementById("authScreen")
+      .classList.add("hidden");
 
-    authScreen.style.display = "none";
-    dashboard.style.display = "block";
+    document.getElementById("app")
+      .classList.remove("hidden");
 
-    render();
+    document.getElementById("bottomNav")
+      .classList.remove("hidden");
+
+    document.getElementById("headerEmail")
+      .textContent = user.email || "";
+
+    showPage("dashboard");
 
   }catch(error){
-
-    console.error("VIRGO AUTH ERROR:",error);
-
-    verifiedUser = null;
+    console.error("API verification:",error);
 
     showMessage(
-      "Login အတည်ပြုမရပါ။ အကြောင်းရင်း: " +
-      String(error.message || error)
+      "Account verification failed: " + error.message,
+      "error"
     );
 
-  }finally{
-
-    checkingAuth = false;
-
-    submitAuth.disabled = false;
-
-    submitAuth.textContent =
-      authMode === "login"
-        ? "Login ဝင်ရန်"
-        : "Register လုပ်ရန်";
-
+    await signOut(auth);
   }
-
 });
 
-
 /* LOGOUT */
-
 window.logout = async function(){
-
-  verifiedUser = null;
-
-  await signOut(auth);
-
-};
-
-
-/* THEME */
-
-window.theme = function(){
-
-  const root = document.documentElement;
-
-  root.dataset.theme =
-    root.dataset.theme === "dark"
-      ? "light"
-      : "dark";
-
-  localStorage.setItem(
-    "virgo-theme",
-    root.dataset.theme
+  const confirmed = confirm(
+    "Are you sure you want to logout?"
   );
 
+  if(!confirmed) return;
+
+  try{
+    await signOut(auth);
+  }catch(error){
+    alert("Logout failed: " + error.message);
+  }
 };
 
+/* PAGE NAVIGATION */
+const mainContent = document.getElementById("mainContent");
 
-const savedTheme = localStorage.getItem("virgo-theme");
+document.querySelectorAll(".nav-item").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const page = button.dataset.page;
+    showPage(page);
+  });
+});
 
-if(savedTheme === "dark" || savedTheme === "light"){
-
-  document.documentElement.dataset.theme = savedTheme;
-
+function setActiveNav(page){
+  document.querySelectorAll(".nav-item").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+  });
 }
 
+function showPage(page){
+  setActiveNav(page);
 
-/* MENU */
+  const pages = {
+    dashboard:renderDashboard,
+    packages:renderPackages,
+    wallet:renderWallet,
+    orders:renderOrders,
+    account:renderAccount
+  };
 
-const menu = [
+  (pages[page] || renderDashboard)();
+}
 
-  ["home","⌂","Home"],
-  ["packages","▦","Packages"],
-  ["wallet","◈","Wallet"],
-  ["orders","↗","Orders"],
-  ["account","◎","Account"]
+/* DASHBOARD */
+function renderDashboard(){
+  mainContent.innerHTML = `
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-description">
+      Welcome to your VIRGO VPN Wallet Shop
+    </p>
 
-];
+    <section class="card hero">
+      <div class="hero-label">Available Wallet Balance</div>
+      <div class="hero-balance">— MMK</div>
+      <div class="hero-caption">
+        Your wallet balance will appear here
+      </div>
+      <div class="hero-icon">◈</div>
+    </section>
 
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <div class="stat-icon">◈</div>
+        <div class="stat-label">Wallet Balance</div>
+        <div class="stat-value">—</div>
+      </div>
 
-/* NAVIGATION */
+      <div class="card stat-card">
+        <div class="stat-icon">▣</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">—</div>
+      </div>
 
-window.go = function(target){
+      <div class="card stat-card">
+        <div class="stat-icon">◷</div>
+        <div class="stat-label">Pending Orders</div>
+        <div class="stat-value">—</div>
+      </div>
 
-  if(!verifiedUser) return;
+      <div class="card stat-card">
+        <div class="stat-icon">♙</div>
+        <div class="stat-label">Account Status</div>
+        <div class="stat-value">Active</div>
+      </div>
+    </section>
 
-  page = target;
+    <section class="card">
+      <h3 class="section-title">Account Information</h3>
+      <div class="info-row">
+        <span class="info-label">Email</span>
+        <span class="info-value">${escapeHTML(currentUser?.email || "")}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Account</span>
+        <span class="info-value">Verified</span>
+      </div>
+    </section>
+  `;
+}
 
-  render();
+/* PACKAGES */
+function renderPackages(){
+  mainContent.innerHTML = `
+    <h2 class="page-title">VPN Packages</h2>
+    <p class="page-description">
+      Choose your preferred VPN subscription
+    </p>
 
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
+    <div class="package-grid">
+      <section class="card package-card">
+        <div class="package-name">1 Month Plan</div>
+        <div class="package-price">— MMK</div>
+        <div class="package-detail">
+          ✓ Premium VPN Service<br>
+          ✓ Secure Connection<br>
+          ✓ Customer Support
+        </div>
+        <button class="primary-btn" disabled>
+          Coming Soon
+        </button>
+      </section>
 
-};
+      <section class="card package-card">
+        <div class="package-name">3 Months Plan</div>
+        <div class="package-price">— MMK</div>
+        <div class="package-detail">
+          ✓ Premium VPN Service<br>
+          ✓ Secure Connection<br>
+          ✓ Customer Support
+        </div>
+        <button class="primary-btn" disabled>
+          Coming Soon
+        </button>
+      </section>
+    </div>
+  `;
+}
 
+/* WALLET */
+function renderWallet(){
+  mainContent.innerHTML = `
+    <h2 class="page-title">My Wallet</h2>
+    <p class="page-description">
+      Manage your wallet and deposits
+    </p>
 
-/* HTML ESCAPE */
+    <section class="card hero">
+      <div class="hero-label">Current Balance</div>
+      <div class="hero-balance">— MMK</div>
+      <div class="hero-caption">Available wallet balance</div>
+      <div class="hero-icon">◈</div>
+    </section>
 
+    <section class="card">
+      <h3 class="section-title">Deposit</h3>
+      <div class="empty-state">
+        <div class="empty-icon">💳</div>
+        Deposit service will be available soon.
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <h3 class="section-title">Transaction History</h3>
+      <div class="empty-state">
+        No transactions yet.
+      </div>
+    </section>
+  `;
+}
+
+/* ORDERS */
+function renderOrders(){
+  mainContent.innerHTML = `
+    <h2 class="page-title">My Orders</h2>
+    <p class="page-description">
+      View your VPN purchase history
+    </p>
+
+    <section class="card">
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        No orders yet.
+      </div>
+    </section>
+  `;
+}
+
+/* ACCOUNT */
+function renderAccount(){
+  mainContent.innerHTML = `
+    <h2 class="page-title">My Account</h2>
+    <p class="page-description">
+      Manage your account information
+    </p>
+
+    <section class="card">
+      <h3 class="section-title">Personal Information</h3>
+
+      <div class="info-row">
+        <span class="info-label">Email Address</span>
+        <span class="info-value">${escapeHTML(currentUser?.email || "")}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Account Status</span>
+        <span class="info-value">Active</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">User ID</span>
+        <span class="info-value">${escapeHTML(currentUser?.uid || "")}</span>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <h3 class="section-title">Security</h3>
+      <button class="secondary-btn" onclick="logout()">
+        Logout from Account
+      </button>
+    </section>
+  `;
+}
+
+/* SAFE HTML TEXT */
 function escapeHTML(value){
-
   return String(value).replace(/[&<>"']/g,char=>({
-
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
     '"':"&quot;",
     "'":"&#39;"
-
-  }[char]));
-
+  })[char]);
 }
-
-
-/* RENDER APP */
-
-function render(){
-
-  if(!verifiedUser) return;
-
-
-  /* FLOATING MENU */
-
-  document.getElementById("mobile").innerHTML =
-
-    menu.map(item=>`
-
-      <button
-        class="${page===item[0]?'on':''}"
-        onclick="go('${item[0]}')"
-        aria-label="${item[2]}"
-      >
-
-        <span>${item[1]}</span>
-
-        ${item[2]}
-
-      </button>
-
-    `).join("");
-
-
-  /* PAGE TITLE */
-
-  document.getElementById("title").textContent =
-
-    menu.find(item=>item[0]===page)?.[2] || "Home";
-
-
-  /* PAGE CONTENT */
-
-  const pages = {};
-
-
-  /* HOME */
-
-  pages.home = `
-
-    <div class="hero">
-
-      <h2>VIRGO VPN Shop မှ ကြိုဆိုပါတယ် ✦</h2>
-
-      <p>
-        သင့် VPN ဝန်ဆောင်မှု၊ Wallet နှင့်
-        ဝယ်ယူမှုများကို တစ်နေရာတည်းမှာ စီမံပါ။
-      </p>
-
-      <button
-        class="btn"
-        onclick="go('packages')"
-      >
-        Packages ကြည့်ရန် →
-      </button>
-
-    </div>
-
-
-    <div class="stats">
-
-      <div class="stat">
-        <small>Wallet လက်ကျန်</small>
-        <strong>— MMK</strong>
-      </div>
-
-      <div class="stat">
-        <small>VIP Token</small>
-        <strong>မချိတ်ဆက်ရသေး</strong>
-      </div>
-
-      <div class="stat">
-        <small>VPN သက်တမ်း</small>
-        <strong>—</strong>
-      </div>
-
-    </div>
-
-
-    <div class="card" style="margin-top:17px">
-
-      <h2>အမြန်လုပ်ဆောင်ရန်</h2>
-
-      <div class="quick">
-
-        <button onclick="go('packages')">
-          ▦
-          <b>Package ဝယ်ရန်</b>
-          <small>VPN Plan ရွေးရန်</small>
-        </button>
-
-        <button onclick="go('wallet')">
-          ◈
-          <b>Wallet ငွေဖြည့်ရန်</b>
-          <small>KPay ဖြင့် ငွေဖြည့်ရန်</small>
-        </button>
-
-        <button onclick="go('orders')">
-          ↗
-          <b>အော်ဒါမှတ်တမ်း</b>
-          <small>ဝယ်ယူမှုများကြည့်ရန်</small>
-        </button>
-
-        <button onclick="go('account')">
-          ◎
-          <b>My Account</b>
-          <small>အကောင့်အချက်အလက်</small>
-        </button>
-
-      </div>
-
-    </div>
-
-  `;
-
-
-  /* PACKAGES */
-
-  pages.packages = `
-
-    <div class="card">
-
-      <h2>VPN Premium Packages</h2>
-
-      <div class="grid">
-
-        <div class="plan">
-
-          <small>1 MONTH</small>
-
-          <h2>1 Month Plan</h2>
-
-          <div class="price">
-            ဈေးနှုန်း မသတ်မှတ်ရသေး
-          </div>
-
-          <p>
-            • VPN Access<br>
-            • VIP Token ဖြင့် အသုံးပြုရန်
-          </p>
-
-          <button class="btn primary" disabled>
-            မကြာမီ ရရှိနိုင်ပါမည်
-          </button>
-
-        </div>
-
-
-        <div class="plan">
-
-          <small>3 MONTHS</small>
-
-          <h2>3 Months Plan</h2>
-
-          <div class="price">
-            ဈေးနှုန်း မသတ်မှတ်ရသေး
-          </div>
-
-          <p>
-            • VPN Access<br>
-            • VIP Token ဖြင့် အသုံးပြုရန်
-          </p>
-
-          <button class="btn primary" disabled>
-            မကြာမီ ရရှိနိုင်ပါမည်
-          </button>
-
-        </div>
-
-      </div>
-
-      <div class="notice">
-        Package ဈေးနှုန်းများ အတည်ပြုပြီးမှ
-        ဝယ်ယူမှုကို ဖွင့်ပေးပါမည်။
-      </div>
-
-    </div>
-
-  `;
-
-
-  /* WALLET */
-
-  pages.wallet = `
-
-    <div class="stats">
-
-      <div class="stat">
-        <small>Wallet လက်ကျန်</small>
-        <strong>— MMK</strong>
-      </div>
-
-      <div class="stat">
-        <small>Pending Deposit</small>
-        <strong>—</strong>
-      </div>
-
-    </div>
-
-
-    <div class="card" style="margin-top:17px">
-
-      <h2>Wallet ငွေဖြည့်ရန်</h2>
-
-      <div class="notice">
-        KPay ငွေဖြည့်ခြင်း၊ Screenshot တင်ခြင်းနှင့်
-        Admin အတည်ပြုစနစ်ကို Backend ချိတ်ဆက်ပြီးမှ
-        ဖွင့်ပေးပါမည်။
-      </div>
-
-    </div>
-
-  `;
-
-
-  /* ORDERS */
-
-  pages.orders = `
-
-    <div class="card">
-
-      <h2>My Orders</h2>
-
-      <div class="notice">
-        အော်ဒါမှတ်တမ်း မရှိသေးပါ။
-        Backend ချိတ်ဆက်ပြီးနောက် ဒီနေရာမှာ ပြသပါမည်။
-      </div>
-
-    </div>
-
-  `;
-
-
-  /* ACCOUNT */
-
-  pages.account = `
-
-    <div class="card">
-
-      <h2>My Account</h2>
-
-      <p>အကောင့်အချက်အလက်</p>
-
-      <p>
-        Email:
-        <b>${escapeHTML(currentUser?.email || "")}</b>
-      </p>
-
-      <div class="notice">
-        VIP Token ချိတ်ဆက်ခြင်းနှင့် VPN သက်တမ်းအချက်အလက်ကို
-        Backend ချိတ်ဆက်ပြီးမှ ပြသပါမည်။
-      </div>
-
-      <button class="btn" onclick="logout()">
-        Logout ထွက်ရန်
-      </button>
-
-    </div>
-
-  `;
-
-
-  document.getElementById("view").innerHTML =
-    pages[page] || pages.home;
-
-}
-
 </script>
 
 </body>
