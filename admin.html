@@ -1,333 +1,396 @@
 
-
 <!DOCTYPE html>
-<html lang="my" data-theme="light">
+<html lang="my">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIRGO VPN — Admin Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
 <style>
-:root{
-  --primary:#7657f6;
-  --primary-light:#f0edff;
-  --bg:#f6f7fc;
-  --panel:#fff;
-  --ink:#202238;
-  --muted:#85879b;
-  --line:#ececf4;
-  --shadow:0 10px 30px rgba(30,25,80,.06);
-}
-[data-theme="dark"]{
-  --bg:#11121c;
-  --panel:#1c1d2b;
-  --ink:#f3f2ff;
-  --muted:#a2a2b7;
-  --line:#303143;
-  --primary-light:#29233f;
-  --shadow:0 10px 30px rgba(0,0,0,.2);
-}
+:root{--bg:#f4f5fb;--panel:#fff;--text:#17182b;--muted:#777b91;--line:#ececf3;--primary:#7255e8;--soft:#f0edff;--shadow:0 8px 30px #2520440c}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:Inter,"Noto Sans Myanmar",sans-serif;
-}
-button{font:inherit;cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{
-  width:245px;background:var(--panel);
-  border-right:1px solid var(--line);
-  padding:25px 17px;position:fixed;inset:0 auto 0 0;
-}
-.brand{display:flex;align-items:center;gap:12px;margin:0 0 35px 8px}
-.logo{
-  width:42px;height:42px;border-radius:14px;
-  display:grid;place-items:center;color:white;font-weight:800;
-  background:linear-gradient(135deg,#7657f6,#a16cff);
-}
-.brand strong{font-size:16px}
-.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.nav-label{font-size:10px;color:var(--muted);font-weight:700;padding:0 12px;margin:24px 0 10px}
-.nav-btn{
-  width:100%;border:0;background:transparent;color:var(--muted);
-  padding:13px 14px;border-radius:13px;text-align:left;
-  display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;
-  margin-bottom:5px;
-}
-.nav-btn.active,.nav-btn:hover{background:var(--primary-light);color:var(--primary)}
-.nav-icon{font-size:18px;width:22px;text-align:center}
-.main{margin-left:245px;width:calc(100% - 245px);padding:27px 30px 50px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
-.heading{font-size:24px;font-weight:800;margin:0}
-.subheading{font-size:12px;color:var(--muted);margin-top:7px}
-.actions{display:flex;gap:9px}
-.action-btn{
-  height:42px;padding:0 14px;border-radius:13px;
-  border:1px solid var(--line);background:var(--panel);
-  color:var(--ink);font-size:12px;font-weight:700;
-}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.card{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:19px;padding:20px;box-shadow:var(--shadow);
-}
-.stat-icon{
-  width:40px;height:40px;border-radius:13px;
-  display:grid;place-items:center;background:var(--primary-light);
-  color:var(--primary);font-size:19px;margin-bottom:17px;
-}
-.stat-name{font-size:11px;color:var(--muted);margin-bottom:8px}
-.stat-value{font-size:24px;font-weight:800}
-.section-title{font-size:15px;font-weight:800;margin:0 0 17px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:var(--panel);padding:32px;border-radius:22px;width:100%;max-width:390px;box-shadow:var(--shadow)}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--primary)}
+.login-card h2{margin:12px 0 6px}
+.login-card p,.muted{color:var(--muted);font-size:13px}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;margin:8px 0 14px;outline:none;background:var(--panel);color:var(--text)}
+input:focus{border-color:var(--primary)}
+.btn{border:0;border-radius:11px;padding:12px 16px;background:var(--primary);color:white;font-weight:700}
+.btn:disabled{opacity:.5}
+.full{width:100%}
+#error{color:#df4358;font-size:13px;line-height:1.5;margin-top:12px}
+#app{display:none;min-height:100vh}
+.sidebar{width:245px;background:var(--panel);position:fixed;inset:0 auto 0 0;padding:25px 17px;border-right:1px solid var(--line);z-index:5}
+.brand{padding:5px 12px 30px}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:5px}
+.nav-title{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.5px;padding:12px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:transparent;color:var(--muted);border-radius:11px;text-align:left;margin:3px 0;font-weight:650}
+.nav button.active,.nav button:hover{background:var(--soft);color:var(--primary)}
+.sidebar-bottom{position:absolute;bottom:20px;left:17px;right:17px}
+.logout{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text)}
+.main{margin-left:245px;padding:30px;max-width:1600px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.top h1{font-size:25px;margin:0}
+.top p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.admin-tag{background:var(--soft);color:var(--primary);padding:9px 13px;border-radius:20px;font-size:12px;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
+.card-label{font-size:12px;color:var(--muted);font-weight:650}
+.card-value{font-size:27px;font-weight:850;margin-top:13px}
+.card-icon{font-size:20px;margin-bottom:15px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.section-head h2{font-size:17px;margin:0}
+.search{max-width:300px;margin:0}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);font-size:12px}
-th{color:var(--muted);font-weight:700}
-td{font-weight:500}
-.empty{text-align:center;padding:45px 15px;color:var(--muted);font-size:13px}
-.status{padding:6px 10px;border-radius:20px;background:#e8f8ef;color:#238653;font-size:10px;font-weight:700}
-.notice{padding:15px;border-radius:13px;background:var(--primary-light);color:var(--primary);font-size:12px;line-height:1.8;margin-bottom:20px}
-.search{
-  width:100%;max-width:300px;height:42px;padding:0 13px;
-  border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);color:var(--ink);outline:none;
-}
-.auth{
-  min-height:100vh;display:grid;place-items:center;padding:20px;
-}
-.auth-card{
-  width:100%;max-width:390px;background:var(--panel);
-  border:1px solid var(--line);border-radius:23px;
-  padding:30px;box-shadow:var(--shadow);
-}
-.auth-logo{
-  width:58px;height:58px;border-radius:18px;
-  display:grid;place-items:center;margin:0 auto 18px;
-  color:white;font-size:24px;font-weight:800;
-  background:linear-gradient(135deg,#7657f6,#a16cff);
-}
-.auth h2{text-align:center;font-size:21px;margin:0 0 8px}
-.auth p{text-align:center;color:var(--muted);font-size:12px;margin-bottom:25px}
-.auth label{display:block;font-size:12px;font-weight:700;margin:15px 0 8px}
-.auth input{
-  width:100%;height:46px;padding:0 13px;border-radius:12px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-}
-.login-btn{
-  width:100%;height:47px;margin-top:20px;border:0;border-radius:13px;
-  background:linear-gradient(120deg,#7657f6,#a16cff);
-  color:white;font-weight:700;
-}
-.message{font-size:12px;color:#d34d70;line-height:1.7;margin-top:14px}
-.hidden{display:none!important}
-@media(max-width:900px){
-  .sidebar{width:210px}
-  .main{margin-left:210px;width:calc(100% - 210px);padding:22px 18px}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:600px){
-  .sidebar{width:65px;padding:20px 8px}
-  .brand{margin:0 0 30px;justify-content:center}
-  .brand div:last-child,.nav-label,.nav-text{display:none}
-  .nav-btn{justify-content:center;padding:13px 5px}
-  .main{margin-left:65px;width:calc(100% - 65px);padding:20px 12px}
-  .heading{font-size:19px}
-  .cards{gap:9px}
-  .card{padding:14px;border-radius:15px}
-  .stat-value{font-size:19px}
-  .topbar{align-items:flex-start}
-  .action-btn{padding:0 9px;font-size:11px}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{text-align:left;font-size:11px;color:var(--muted);font-weight:750;padding:13px;border-bottom:1px solid var(--line)}
+td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:12px}
+.uid{font-family:monospace;color:var(--muted);font-size:11px}
+.balance{font-weight:800;color:var(--primary)}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.page-btn{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+.page-btn:disabled{opacity:.35}
+.status{color:var(--muted);font-size:12px}
+.notice{padding:18px;background:var(--soft);color:var(--primary);border-radius:12px;font-size:13px}
+.mobile-menu{display:none}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{width:250px;transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:20px 14px}
+.mobile-menu{display:inline-block;border:0;background:var(--panel);padding:10px 13px;border-radius:10px;margin-right:10px}
+.top h1{font-size:20px}
+.cards{gap:10px}
+.card{padding:15px}
+.card-value{font-size:22px}
+.section{padding:15px}
 }
 </style>
 </head>
 <body>
 
-<div id="loginScreen" class="auth">
-  <div class="auth-card">
-    <div class="auth-logo">V</div>
-    <h2>Admin Dashboard</h2>
-    <p>VIRGO VPN Wallet Shop</p>
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="logo">VIRGO</div>
+    <p>VPN WALLET SHOP · ADMIN</p>
+    <h2>Admin Login</h2>
+    <p>Administrator account ဖြင့် ဝင်ရောက်ပါ။</p>
     <form id="loginForm">
-      <label>Email Address</label>
-      <input id="email" type="email" required placeholder="Admin email">
-      <label>Password</label>
-      <input id="password" type="password" required placeholder="Password">
-      <button class="login-btn" type="submit">Sign In</button>
+      <label class="muted">Email Address</label>
+      <input id="email" type="email" placeholder="Admin email" required>
+      <label class="muted">Password</label>
+      <input id="password" type="password" placeholder="Password" required>
+      <button class="btn full" id="loginBtn">Sign In</button>
     </form>
-    <div id="loginMessage" class="message"></div>
+    <div id="error"></div>
   </div>
 </div>
 
-<div id="adminApp" class="layout hidden">
-  <aside class="sidebar">
+<div id="app">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="logo">V</div>
-      <div><strong>VIRGO VPN</strong><small>ADMIN PANEL</small></div>
+      <div class="logo">VIRGO</div>
+      <small>ADMIN CONTROL PANEL</small>
     </div>
-
-    <div class="nav-label">MAIN MENU</div>
-    <button class="nav-btn active" data-page="overview">
-      <span class="nav-icon">⌂</span><span class="nav-text">Overview</span>
-    </button>
-    <button class="nav-btn" data-page="users">
-      <span class="nav-icon">♙</span><span class="nav-text">Users</span>
-    </button>
-    <button class="nav-btn" data-page="deposits">
-      <span class="nav-icon">◈</span><span class="nav-text">Deposits</span>
-    </button>
-    <button class="nav-btn" data-page="orders">
-      <span class="nav-icon">▤</span><span class="nav-text">Orders</span>
-    </button>
-    <button class="nav-btn" data-page="transactions">
-      <span class="nav-icon">↔</span><span class="nav-text">Transactions</span>
-    </button>
+    <div class="nav-title">MAIN MENU</div>
+    <div class="nav">
+      <button class="active" data-page="overview">▦　Overview</button>
+      <button data-page="users">♙　Users</button>
+      <button data-page="deposits">⇧　Deposits</button>
+      <button data-page="orders">▤　Orders</button>
+      <button data-page="transactions">↔　Transactions</button>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="logout" id="logoutBtn">↪　Sign Out</button>
+    </div>
   </aside>
 
   <main class="main">
-    <div class="topbar">
+    <header class="top">
       <div>
-        <h1 class="heading" id="pageTitle">Overview</h1>
-        <div class="subheading">VIRGO VPN Management System</div>
+        <button class="mobile-menu" id="menuBtn">☰</button>
+        <span id="pageTitle"><h1>Overview</h1></span>
+        <p>VIRGO VPN Wallet Shop Management</p>
       </div>
-      <div class="actions">
-        <button class="action-btn" id="themeBtn">☾ Theme</button>
-        <button class="action-btn" id="logoutBtn">↗ Logout</button>
+      <div class="admin-tag">● ADMIN</div>
+    </header>
+
+    <div id="content">
+      <div class="cards">
+        <div class="card"><div class="card-icon">♙</div><div class="card-label">Total Users</div><div class="card-value" id="totalUsers">—</div></div>
+        <div class="card"><div class="card-icon">💰</div><div class="card-label">Total Wallet Balance</div><div class="card-value" id="totalBalance">—</div></div>
+        <div class="card"><div class="card-icon">▤</div><div class="card-label">Total Orders</div><div class="card-value" id="totalOrders">—</div></div>
+        <div class="card"><div class="card-icon">⏳</div><div class="card-label">Pending Deposits</div><div class="card-value" id="pendingDeposits">—</div></div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h2>System Overview</h2></div>
+        <div class="notice" id="overviewMessage">Dashboard data loading...</div>
       </div>
     </div>
-    <div id="pageContent"></div>
   </main>
 </div>
 
-<script type="module">
-import {initializeApp}
-  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
-  getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-const firebaseConfig={
-  apiKey:"AIzaSyCFYW9uE4vn_0KqhoDC1hKaM0_uFx8w9rg",
-  authDomain:"virgo-vpn-panel-624bb.firebaseapp.com",
-  projectId:"virgo-vpn-panel-624bb",
-  storageBucket:"virgo-vpn-panel-624bb.firebasestorage.app",
-  messagingSenderId:"306616479145",
-  appId:"1:306616479145:web:3b7a3cbf53d796305968b8"
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCFYW9uE4vn_0KqhoDC1hKaM0_uFx8w9rg",
+  authDomain: "virgo-vpn-panel-624bb.firebaseapp.com",
+  projectId: "virgo-vpn-panel-624bb",
+  storageBucket: "virgo-vpn-panel-624bb.firebasestorage.app",
+  messagingSenderId: "306616479145",
+  appId: "1:306616479145:web:3b7a3cbf53d796305968b8"
 };
 
-const API_BASE="https://virgo-wallet-api.kyawkolatt2026.workers.dev";
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
+const API = "https://virgo-wallet-api.kyawkolatt2026.workers.dev";
 
-const loginScreen=document.getElementById("loginScreen");
-const adminApp=document.getElementById("adminApp");
-const loginMessage=document.getElementById("loginMessage");
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 
-document.documentElement.dataset.theme=
-  localStorage.getItem("virgo-theme")||"light";
+const loginView = document.getElementById("loginView");
+const app = document.getElementById("app");
+const errorBox = document.getElementById("error");
+const content = document.getElementById("content");
 
-document.getElementById("themeBtn").onclick=()=>{
-  const root=document.documentElement;
-  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem("virgo-theme",root.dataset.theme);
-};
+let currentPage = "overview";
+let currentPageNumber = 1;
+let currentSearch = "";
+let searchTimer;
 
-document.getElementById("loginForm").addEventListener("submit",async e=>{
+async function api(path) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please sign in again.");
+
+  const token = await user.getIdToken(true);
+  const response = await fetch(API + path, {
+    method: "GET",
+    headers: { "Authorization": "Bearer " + token }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || data.success === false) {
+    if (response.status === 403) {
+      await auth.signOut();
+      throw new Error("Admin access denied. ဒီ Account မှာ Admin ခွင့်ပြုချက်မရှိပါ။");
+    }
+    throw new Error(data.error || "API request failed (" + response.status + ")");
+  }
+  return data;
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("en-US") + " MMK";
+}
+
+async function loadOverview() {
+  content.innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="card-icon">♙</div><div class="card-label">Total Users</div><div class="card-value" id="totalUsers">—</div></div>
+      <div class="card"><div class="card-icon">💰</div><div class="card-label">Total Wallet Balance</div><div class="card-value" id="totalBalance">—</div></div>
+      <div class="card"><div class="card-icon">▤</div><div class="card-label">Total Orders</div><div class="card-value" id="totalOrders">—</div></div>
+      <div class="card"><div class="card-icon">⏳</div><div class="card-label">Pending Deposits</div><div class="card-value" id="pendingDeposits">—</div></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>System Overview</h2></div>
+      <div class="notice" id="overviewMessage">Loading dashboard data...</div>
+    </div>`;
+
+  try {
+    const data = await api("/api/admin/overview");
+    const d = data.overview || data.data || data;
+
+    document.getElementById("totalUsers").textContent = Number(d.total_users || 0).toLocaleString();
+    document.getElementById("totalBalance").textContent = money(d.total_wallet_balance);
+    document.getElementById("totalOrders").textContent = Number(d.total_orders || 0).toLocaleString();
+    document.getElementById("pendingDeposits").textContent = Number(d.pending_deposits || 0).toLocaleString();
+    document.getElementById("overviewMessage").textContent = "Admin API connected successfully.";
+  } catch (e) {
+    showError(e);
+  }
+}
+
+async function loadUsers() {
+  content.innerHTML = `
+    <div class="section">
+      <div class="section-head">
+        <h2>Customer Accounts</h2>
+        <input class="search" id="userSearch" placeholder="Search email or Firebase UID..." value="${escapeHtml(currentSearch)}">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>EMAIL</th><th>FIREBASE UID</th><th>WALLET BALANCE</th><th>REGISTERED</th></tr></thead>
+          <tbody id="usersBody"><tr><td colspan="5">Loading users...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="status" id="pageInfo">Loading...</span>
+        <div><button class="page-btn" id="prevBtn">Previous</button> <button class="page-btn" id="nextBtn">Next</button></div>
+      </div>
+    </div>`;
+
+  document.getElementById("userSearch").addEventListener("input", e => {
+    currentSearch = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      currentPageNumber = 1;
+      fetchUsers();
+    }, 350);
+  });
+
+  await fetchUsers();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+async function fetchUsers() {
+  const body = document.getElementById("usersBody");
+  if (!body) return;
+  body.innerHTML = '<tr><td colspan="5">Loading users...</td></tr>';
+
+  try {
+    const params = new URLSearchParams({
+      page: String(currentPageNumber),
+      limit: "20"
+    });
+    if (currentSearch.trim()) params.set("search", currentSearch.trim());
+
+    const data = await api("/api/admin/users?" + params.toString());
+    const users = data.users || data.data?.users || [];
+
+    body.innerHTML = users.length ? users.map(u => `
+      <tr>
+        <td>#${escapeHtml(u.id)}</td>
+        <td>${escapeHtml(u.email)}</td>
+        <td class="uid">${escapeHtml(u.firebase_uid)}</td>
+        <td class="balance">${money(u.balance_mmk)}</td>
+        <td>${escapeHtml(u.created_at || "—")}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="5">No users found.</td></tr>';
+
+    const pagination = data.pagination || data.data?.pagination || {};
+    const page = Number(pagination.page || currentPageNumber);
+    const totalPages = Number(pagination.total_pages || pagination.pages || 1);
+    const total = Number(pagination.total || pagination.total_users || users.length);
+
+    document.getElementById("pageInfo").textContent =
+      `Page ${page} / ${totalPages} · ${total} users`;
+
+    document.getElementById("prevBtn").disabled = currentPageNumber <= 1;
+    document.getElementById("nextBtn").disabled = currentPageNumber >= totalPages;
+
+    document.getElementById("prevBtn").onclick = () => {
+      if (currentPageNumber > 1) {
+        currentPageNumber--;
+        fetchUsers();
+      }
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      if (currentPageNumber < totalPages) {
+        currentPageNumber++;
+        fetchUsers();
+      }
+    };
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="5">${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+
+function showError(e) {
+  const msg = document.getElementById("overviewMessage");
+  if (msg) msg.textContent = e.message;
+  else alert(e.message);
+}
+
+function showComingSoon(name) {
+  content.innerHTML = `
+    <div class="section">
+      <div class="section-head"><h2>${escapeHtml(name)}</h2></div>
+      <div class="notice">${escapeHtml(name)} management ကို နောက်အဆင့်မှာ API နဲ့ ချိတ်ဆက်ပေးပါမယ်။</div>
+    </div>`;
+}
+
+async function openPage(page) {
+  currentPage = page;
+  currentPageNumber = 1;
+
+  document.querySelectorAll(".nav button").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+
+  const titles = {
+    overview: "Overview",
+    users: "Users",
+    deposits: "Deposits",
+    orders: "Orders",
+    transactions: "Transactions"
+  };
+
+  document.getElementById("pageTitle").innerHTML = `<h1>${titles[page]}</h1>`;
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (page === "overview") await loadOverview();
+  else if (page === "users") await loadUsers();
+  else showComingSoon(titles[page]);
+}
+
+document.querySelectorAll(".nav button").forEach(btn => {
+  btn.addEventListener("click", () => openPage(btn.dataset.page));
+});
+
+document.getElementById("menuBtn").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  loginMessage.textContent="Please wait...";
-  try{
-    await signInWithEmailAndPassword(
-      auth,
+  errorBox.textContent = "";
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+
+  try {
+    await auth.signInWithEmailAndPassword(
       document.getElementById("email").value.trim(),
       document.getElementById("password").value
     );
-  }catch(error){
-    loginMessage.textContent=error.message;
+  } catch (err) {
+    errorBox.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sign In";
   }
 });
 
-onAuthStateChanged(auth,async user=>{
-  if(!user){
-    adminApp.classList.add("hidden");
-    loginScreen.classList.remove("hidden");
+document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
+
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    app.style.display = "none";
+    loginView.style.display = "grid";
     return;
   }
 
-  try{
-    const token=await user.getIdToken(true);
-    const response=await fetch(API_BASE+"/api/auth/check",{
-      headers:{Authorization:"Bearer "+token}
-    });
-    if(!response.ok) throw new Error("API verification failed");
-
-    // Admin UID verification will be added in the next step.
-    loginScreen.classList.add("hidden");
-    adminApp.classList.remove("hidden");
-    showPage("overview");
-  }catch(error){
-    loginMessage.textContent=error.message;
-    await signOut(auth);
+  try {
+    await api("/api/admin/overview");
+    loginView.style.display = "none";
+    app.style.display = "block";
+    await openPage("overview");
+  } catch (e) {
+    if (auth.currentUser) await auth.signOut();
+    loginView.style.display = "grid";
+    app.style.display = "none";
+    errorBox.textContent = e.message;
   }
 });
-
-document.getElementById("logoutBtn").onclick=async()=>{
-  if(confirm("Logout from Admin Dashboard?")){
-    await signOut(auth);
-  }
-};
-
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.onclick=()=>showPage(btn.dataset.page);
-});
-
-function showPage(page){
-  document.querySelectorAll(".nav-btn").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===page);
-  });
-
-  const titles={
-    overview:"Overview",
-    users:"Users Management",
-    deposits:"Deposits",
-    orders:"Orders",
-    transactions:"Transactions"
-  };
-
-  document.getElementById("pageTitle").textContent=titles[page];
-
-  const content=document.getElementById("pageContent");
-
-  if(page==="overview"){
-    content.innerHTML=`
-      <div class="notice">
-        Admin Dashboard UI is ready. Connect the secure Admin API to load live database records.
-      </div>
-      <div class="cards">
-        <div class="card"><div class="stat-icon">♙</div><div class="stat-name">Total Users</div><div class="stat-value">—</div></div>
-        <div class="card"><div class="stat-icon">◈</div><div class="stat-name">Wallet Balance</div><div class="stat-value">— MMK</div></div>
-        <div class="card"><div class="stat-icon">▤</div><div class="stat-name">Total Orders</div><div class="stat-value">—</div></div>
-        <div class="card"><div class="stat-icon">◷</div><div class="stat-name">Pending Deposits</div><div class="stat-value">—</div></div>
-      </div>
-      <div class="card">
-        <h3 class="section-title">Recent Users</h3>
-        <div class="empty">User records will appear here after API connection.</div>
-      </div>`;
-  }else{
-    const descriptions={
-      users:"Registered customer accounts and wallet balances",
-      deposits:"Customer wallet deposit requests",
-      orders:"VPN package purchase records",
-      transactions:"Wallet transaction history"
-    };
-    content.innerHTML=`
-      <div class="card">
-        <h3 class="section-title">${titles[page]}</h3>
-        <p style="color:var(--muted);font-size:12px">${descriptions[page]}</p>
-        <div class="empty">Database API connection is required to display live records.</div>
-      </div>`;
-  }
-}
 </script>
 </body>
 </html>
